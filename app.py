@@ -11,13 +11,13 @@ if current_dir not in sys.path:
 import openpyxl
 import pandas as pd
 import streamlit as st
-from figures.figure1 import load_fig1_results, render_figure1
-from figures.figure2 import load_fig2_results, render_figure2
-from figures.figure3 import load_fig3_results, render_figure3
-from figures.figure4 import load_fig4_results, render_figure4
-from figures.figure5 import load_fig5_results, render_figure5
-from figures.figure6 import load_fig6_results, render_figure6
-from utils import render_searchable_table
+#from figures.figure1 import load_fig1_results, render_figure1
+#from figures.figure2 import load_fig2_results, render_figure2
+#from figures.figure3 import load_fig3_results, render_figure3
+#from figures.figure4 import load_fig4_results, render_figure4
+#from figures.figure5 import load_fig5_results, render_figure5
+#from figures.figure6 import load_fig6_results, render_figure6
+#from utils import render_searchable_table
 
 # --- 1. STREAMLIT PAGE CONFIGURATION (WIDE & OPEN) ---
 st.set_page_config(
