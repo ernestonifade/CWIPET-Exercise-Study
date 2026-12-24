@@ -20,10 +20,17 @@ from utils.data_io import load_csv, load_excel
 # LOADER (GitHub)
 # =====================================================================
 @st.cache_data
+
 def load_results():
-    df1       = load_excel('T-Three.xlsx')
-    df2       = load_excel('T-Four.xlsx')
-    wilcox_df = load_excel('results_fig1.xlsx')
+    os.path.exists('results/T-Three.xlsx')
+    result3_dir = 'results'
+    os.path.exists('results/T-Four.xlsx')
+    result4_dir = 'results'
+    os.path.exists('data/results_fig1.xlsx')
+    data_dir = 'data'
+    df1       = pd.read_excel(os.path.join(result3_dir, 'T-Three.xlsx'))
+    df2       = pd.read_excel(os.path.join(result4_dir, 'T-Four.xlsx'))
+    wilcox_df = pd.read_excel(os.path.join(data_dir, 'results_fig1.xlsx'))
 
     df1['time'] = 'time1'
     df2['time'] = 'time2'
