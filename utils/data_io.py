@@ -4,7 +4,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-GITHUB_RAW = "https://github.com/ernestonifade/CWIPET-Exercise-Study/main/results/"
+GITHUB_RAW = "https://raw.githubusercontent.com/ernestonifade/CWIPET-Exercise-Study/main/results/"
 
 @st.cache_data
 def load_csv(name: str) -> pd.DataFrame:
