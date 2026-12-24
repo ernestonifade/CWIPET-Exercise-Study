@@ -13,7 +13,7 @@ plt.rcParams['path.simplify'] = True
 plt.rcParams['path.simplify_threshold'] = 1.0
 plt.rcParams['agg.path.chunksize'] = 10000
 
-from utils.data_io import load_csv
+from utils.data_io import load_csv, load_excel
 
 
 # =====================================================================
@@ -21,37 +21,29 @@ from utils.data_io import load_csv
 # =====================================================================
 @st.cache_data
 def load_results():
-    ancova_df  = load_csv('fig1_ancova_stats.csv')
-    posthoc_df = load_csv('fig1_posthoc_contrasts.csv')
-    wide_df    = load_csv('fig1_processed_data.csv')
+    df1       = load_excel('T-Three.xlsx')
+    df2       = load_excel('T-Four.xlsx')
+    wilcox_df = load_excel('results_fig1.xlsx')
 
-    metadata_cols = [
-        'Subject_ID', 'subject_id', 'ID', 'id',
-        'sex', 'Sex', 'GROUP', 'Group', 'group',
-        'time', 'Time', 'TimePoint', 'timepoint',
-        'BaselineValue', 'baselinevalue'
-    ]
-    meta_in_df = [c for c in metadata_cols if c in wide_df.columns]
-    protein_cols = [
-        c for c in wide_df.columns
-        if c not in meta_in_df and pd.api.types.is_numeric_dtype(wide_df[c])
-    ]
+    df1['time'] = 'time1'
+    df2['time'] = 'time2'
+    df1['ID'] = df1.index
+    df2['ID'] = df2.index
 
-    fig1_long_df = wide_df.melt(
-        id_vars=meta_in_df,
-        value_vars=protein_cols,
-        var_name='Protein',
-        value_name='Value',
+    long_dfs = pd.concat([df1, df2], ignore_index=True)
+    metabolite_cols = long_dfs.columns.drop(['ID', 'time']).tolist()
+
+    long_df = long_dfs.melt(
+        id_vars=['ID', 'time'],
+        value_vars=metabolite_cols,
+        var_name='Metabolite',
+        value_name='Value'
     )
-    long_df = wide_df.copy()
-    return ancova_df, posthoc_df, long_df, fig1_long_df
-
-
-load_fig1_results = load_results
+    return long_df, wilcox_df
 
 
 # =====================================================================
-# VIEW 1: Individual line plot — your code, wrapped verbatim
+# VIEW 1: Individual line plot
 # =====================================================================
 def render_individual_line_plot(long_df):
     mpl.rcParams['svg.fonttype'] = 'none'
@@ -70,14 +62,12 @@ def render_individual_line_plot(long_df):
         'savefig.dpi': 600
     })
 
-    # Results mapping table for titles
     stats_lookup = {
         'sTNF-R1':       {'Log2FC': '+0.24', 'p': '0.0015'},
         'BAFF/TNFSF13B': {'Log2FC': '+0.07', 'p': '0.0035'},
         'Lactic Acid':   {'Log2FC': '+1.41', 'p': '0.035'}
     }
 
-    # Filter long format data
     target_metabolites = list(stats_lookup.keys())
     plot_df = long_df[long_df['Metabolite'].isin(target_metabolites)].copy()
 
@@ -96,23 +86,19 @@ def render_individual_line_plot(long_df):
             data=sub_df, x='time', y='Value', hue='ID',
             ax=ax, legend=False, palette='Blues_d', alpha=0.5, linewidth=1.2
         )
-
         sns.scatterplot(
             data=sub_df, x='time', y='Value',
             ax=ax, color='black', s=25, zorder=3
         )
 
         fc_val = stats_lookup[metabolite]['Log2FC']
-        p_val = stats_lookup[metabolite]['p']
+        p_val  = stats_lookup[metabolite]['p']
 
         ax.set_title(f"Shift in {metabolite}\n($\\text{{Log}}_2\\text{{FC}}$ = {fc_val},\n p_adj = {p_val})", pad=6)
-
         ax.set_xlabel("Timepoint")
         ax.set_ylabel("Log2 Expression Value")
-
         ax.set_xticks([0, 1])
         ax.set_xticklabels(['Baseline', 'Post-Ex (10m)'])
-
         ax.tick_params(axis='both')
         ax.grid(axis='y', linestyle='--', alpha=0.2)
 
@@ -121,7 +107,7 @@ def render_individual_line_plot(long_df):
 
 
 # =====================================================================
-# VIEW 2: Volcano plot — your code, wrapped verbatim
+# VIEW 2: Volcano plot
 # =====================================================================
 def render_volcano(results_df):
     mpl.rcParams['svg.fonttype'] = 'none'
@@ -145,8 +131,8 @@ def render_volcano(results_df):
 
     fig, ax = plt.subplots(figsize=(5.5, 5.5), dpi=300)
 
-    p_thresh = -np.log10(0.05)
-    p_adjust = -np.log10(0.0012)
+    p_thresh  = -np.log10(0.05)
+    p_adjust  = -np.log10(0.0012)
     r_thresh_neg = 0
     r_thresh_pos = 0
 
@@ -159,12 +145,9 @@ def render_volcano(results_df):
         else:
             colors.append("#dcdcdc")
 
-    ax.scatter(
-        pre_df["median_difference"],
-        pre_df["neg_log_p"],
-        c=colors, s=20, alpha=0.85,
-        edgecolors="black", linewidths=0.4, zorder=3,
-    )
+    ax.scatter(pre_df["median_difference"], pre_df["neg_log_p"],
+               c=colors, s=20, alpha=0.85,
+               edgecolors="black", linewidths=0.4, zorder=3)
 
     ax.axhline(p_thresh, color="red", linestyle=":", linewidth=1.2,
                zorder=1, xmax=0.88,
@@ -179,40 +162,27 @@ def render_volcano(results_df):
     texts = []
     for _, row in pre_df.iterrows():
         if row["neg_log_p"] >= p_thresh and abs(row["median_difference"]) >= r_thresh_pos:
-            if row["neg_log_p"] >= p_thresh or abs(row["median_difference"]) >= r_thresh_neg:
-                texts.append(
-                    ax.text(
-                        row["median_difference"],
-                        row["neg_log_p"],
-                        row["Metabolite"],
-                        color="#111111",
-                    )
-                )
+            texts.append(ax.text(row["median_difference"], row["neg_log_p"],
+                                 row["Metabolite"], color="#111111"))
 
     if texts:
         from adjustText import adjust_text
-        adjust_text(
-            texts,
-            arrowprops=dict(arrowstyle="-", color="#555555",
-                            linewidth=0.6, shrinkA=5),
-            expand_points=(4, 4.5),
-            expand_text=(2.5, 3.5),
-            ax=ax,
-        )
+        adjust_text(texts,
+                    arrowprops=dict(arrowstyle="-", color="#555555",
+                                    linewidth=0.6, shrinkA=5),
+                    expand_points=(4, 4.5),
+                    expand_text=(2.5, 3.5),
+                    ax=ax)
 
     ax.set_xlim(-2.60, 2.60)
     ax.set_ylim(0, pre_df["neg_log_p"].max() + 0.7)
-
     ax.set_xlabel(r"$\log_{2}$Fold change", weight="bold", labelpad=10)
     ax.set_ylabel(r"$-\log_{10}$ ($p$-value)", weight="bold", labelpad=10)
-    ax.set_title(
-        "Cytokine-Metabolic Alterations: Post-exercise",
-        weight="bold", pad=13, loc="center",
-    )
+    ax.set_title("Cytokine-Metabolic Alterations: Post-exercise",
+                 weight="bold", pad=13, loc="center")
 
     sns.despine(trim=True)
     plt.tight_layout()
-
     st.pyplot(fig)
     plt.close(fig)
 
@@ -220,28 +190,23 @@ def render_volcano(results_df):
 # =====================================================================
 # VIEW 3: Wilcoxon results table
 # =====================================================================
-def render_wilcoxon_table(ancova_df):
-    df = ancova_df.copy()
+def render_wilcoxon_table(wilcox_df):
+    df = wilcox_df.copy()
 
     if df.empty:
         st.info("No Wilcoxon results available.")
         return
 
-    for col in ['median_difference', 'F_statistic', 't_ratio']:
+    for col in ['p_value', 'p_value_raw', 'p_value_FDR',
+                'p-value', 'FDR_adjusted_p', 'median_difference']:
         if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors='coerce').round(3)
-
-    for col in ['p_value', 'p_value_raw', 'p_value_FDR']:
-        if col in df.columns:
-            df[f'{col}_fmt'] = df[col].apply(
-                lambda p: f'{p:.4f}' if pd.notnull(p) and p >= 0.0001
-                else ('< 0.0001' if pd.notnull(p) else 'N/A')
-            )
+            df[col] = pd.to_numeric(df[col], errors='coerce').round(4)
 
     render_searchable_table(
         df,
         search_col=('Protein' if 'Protein' in df.columns
-                    else ('Metabolite' if 'Metabolite' in df.columns else None)),
+                    else ('Metabolite' if 'Metabolite' in df.columns
+                          else ('Component' if 'Component' in df.columns else None))),
         title='Wilcoxon / differential-abundance results',
     )
 
@@ -250,7 +215,7 @@ def render_wilcoxon_table(ancova_df):
 # MAIN RENDERER
 # =====================================================================
 def render_figure1():
-    ancova_df, posthoc_df, long_df, fig1_long_df = load_results()
+    long_df, wilcox_df = load_results()
 
     selected_view = st.selectbox(
         'Select Section View:',
@@ -267,7 +232,7 @@ def render_figure1():
         render_individual_line_plot(long_df)
 
     elif selected_view == '🌋 Volcano plot':
-        render_volcano(ancova_df)
+        render_volcano(wilcox_df)
 
     elif selected_view == '🔍 Wilcoxon results table':
-        render_wilcoxon_table(ancova_df)
+        render_wilcoxon_table(wilcox_df)
