@@ -14,7 +14,7 @@ plt.rcParams['path.simplify'] = True
 plt.rcParams['path.simplify_threshold'] = 1.0
 plt.rcParams['agg.path.chunksize'] = 10000
 
-from utils.data_io import load_csv, load_excel
+from utils.data_io import load_csv, load_result_excel, load_data_excel
 
 
 # =====================================================================
@@ -22,9 +22,9 @@ from utils.data_io import load_csv, load_excel
 # =====================================================================
 @st.cache_data
 def load_results():
-    df1       = load_excel('T-Three.xlsx')
-    df2       = load_excel('T-Four.xlsx')
-    wilcox_df = load_excel('results_fig1.xlsx')
+    df1       = load_result_excel('T-Three.xlsx')
+    df2       = load_result_excel('T-Four.xlsx')
+    wilcox_df = load_data_excel('results_fig1.xlsx')
 
     df1['time'] = 'time1'
     df2['time'] = 'time2'
