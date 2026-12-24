@@ -211,13 +211,8 @@ def render_wilcoxon_table(wilcox_df):
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors='coerce').round(4)
 
-    render_searchable_table(
-        df,
-        search_col=('Protein' if 'Protein' in df.columns
-                    else ('Metabolite' if 'Metabolite' in df.columns
-                          else ('Component' if 'Component' in df.columns else None))),
-        title='Wilcoxon / differential-abundance results',
-    )
+    st.subheader('Wilcoxon / differential-abundance results')
+    render_searchable_table(df, "wilcoxon")
 
 
 # =====================================================================
