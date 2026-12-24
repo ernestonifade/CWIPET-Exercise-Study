@@ -61,7 +61,7 @@ elif selected_figure.startswith("Figure 2"):
     pass  # render_figure2() when ready
 
 elif selected_figure.startswith("Figure 3"):
-    pass  # render_figure3() when ready
+    render_figure3()  # render_figure3() when ready
 
 elif selected_figure.startswith("Figure 4"):
     pass  # render_figure4() when ready
