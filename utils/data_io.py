@@ -4,20 +4,26 @@ import pandas as pd
 import requests
 import streamlit as st
 
-GITHUB_RAW = "https://raw.githubusercontent.com/ernestonifade/CWIPET-Exercise-Study/main/results/"
+GITHUB_RAW_result = "https://raw.githubusercontent.com/ernestonifade/CWIPET-Exercise-Study/main/results/"
+GITHUB_RAW_data = "https://raw.githubusercontent.com/ernestonifade/CWIPET-Exercise-Study/main/data/"
 
 @st.cache_data
-def load_csv(name: str) -> pd.DataFrame:
-    r = requests.get(GITHUB_RAW + name)
+def load_result_csv(name: str) -> pd.DataFrame:
+    r = requests.get(GITHUB_RAW_result + name)
     r.raise_for_status()
     return pd.read_csv(io.StringIO(r.text))
 
 @st.cache_data
-def load_excel(name: str) -> pd.DataFrame:
-    r = requests.get(GITHUB_RAW + name)
+def load_result_excel(name: str) -> pd.DataFrame:
+    r = requests.get(GITHUB_RAW_result + name)
     r.raise_for_status()
     return pd.read_excel(io.BytesIO(r.content))
 
+@st.cache_data
+def load_data_excel(name: str) -> pd.DataFrame:
+    r = requests.get(GITHUB_RAW_data + name)
+    r.raise_for_status()
+    return pd.read_excel(io.BytesIO(r.content))
 
 def render_searchable_table(df, key_prefix, columns_to_show=None):
   if columns_to_show is None:
