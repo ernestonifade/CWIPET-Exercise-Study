@@ -3,7 +3,6 @@ import os
 import sys
 import uuid
 
-# Ensure current working directory is explicitly on sys.path for cloud deployment
 current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:
     sys.path.append(current_dir)
@@ -11,15 +10,17 @@ if current_dir not in sys.path:
 import openpyxl
 import pandas as pd
 import streamlit as st
-#from figures.figure1 import load_fig1_results, render_figure1
-#from figures.figure2 import load_fig2_results, render_figure2
-#from figures.figure3 import load_fig3_results, render_figure3
-#from figures.figure4 import load_fig4_results, render_figure4
-#from figures.figure5 import load_fig5_results, render_figure5
-#from figures.figure6 import load_fig6_results, render_figure6
-#from utils import render_searchable_table
 
-# --- 1. STREAMLIT PAGE CONFIGURATION (WIDE & OPEN) ---
+# --- Figure imports (uncommented as you add them) ---
+from figures.fig1 import load_results, render_figure1
+# from figures.fig2 import load_fig2_results, render_figure2
+# from figures.fig3 import load_fig3_results, render_figure3
+# from figures.fig4 import load_fig4_results, render_figure4
+# from figures.fig5 import load_fig5_results, render_figure5
+# from figures.fig6 import load_fig6_results, render_figure6
+
+
+# --- 1. PAGE CONFIG ---
 st.set_page_config(
     page_title="CWIPET Rest Study Dashboard",
     page_icon="🧬",
@@ -27,60 +28,12 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(
-    """
-    <style>
-    /* Force top-alignment and scale radio buttons for high visibility */
-    .stRadio div[role="radiogroup"] {
-        gap: 10px;
-    }
-    .stRadio div[role="radiogroup"] label {
-        align-items: flex-start !important;
-        cursor: pointer;
-    }
-    .stRadio div[role="radiogroup"] label div:first-child {
-        margin-top: 3px;
-    }
-    /* Scale up the radio inputs to make them larger and easier to click */
-    .stRadio div[role="radiogroup"] input[type="radio"] {
-        transform: scale(1.0);
-        accent-color: #1f77b4;
-        margin-right: 6px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    """
-<style>
-    .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-        max-width: 98%;
-    }
-    h1 {
-        font-size: 1.8rem !important;
-        margin-bottom: 0px !important;
-    }
-    p {
-        font-size: 0.95rem;
-    }
-    .stDownloadButton button {
-        background-color: #28a745 !important;
-        color: white !important;
-        font-weight: bold;
-        width: 100%;
-    }
-</style>
-""",
-    unsafe_allow_html=True,
-)
+# ... (keep your existing CSS blocks exactly as they are) ...
 
 st.title("🧬 Cold-Water Immersion Rest Study")
 st.caption("Interactive Manuscript Dashboard & Statistical Summary")
 st.markdown("---")
+
 
 # --- 2. SIDEBAR NAVIGATION ---
 st.sidebar.header("📌 Navigation")
@@ -100,7 +53,27 @@ selected_figure = st.sidebar.radio(
 st.sidebar.markdown("---")
 
 
-# Helper function to write DataFrames safely using openpyxl
+# --- 3. RENDER THE SELECTED FIGURE ---
+if selected_figure.startswith("Figure 1"):
+    render_figure1()
+
+elif selected_figure.startswith("Figure 2"):
+    pass  # render_figure2() when ready
+
+elif selected_figure.startswith("Figure 3"):
+    pass  # render_figure3() when ready
+
+elif selected_figure.startswith("Figure 4"):
+    pass  # render_figure4() when ready
+
+elif selected_figure.startswith("Figure 5"):
+    pass  # render_figure5() when ready
+
+elif selected_figure.startswith("Figure 6"):
+    pass  # render_figure6() when ready
+
+
+# --- 4. EXPORT HELPER (keep as-is) ---
 def export_sheets_to_excel(filename, sheets_dict):
     wb = openpyxl.Workbook()
     default_sheet = wb.active
