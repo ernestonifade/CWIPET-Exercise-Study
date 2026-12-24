@@ -127,7 +127,8 @@ def render_volcano(results_df):
         'savefig.dpi': 600
     })
 
-    pre_df = results_df[["Metabolite", "p_value", "median_difference"]].copy()
+    pre_df = results_df[["median_difference",'Component','p-value','FDR_adjusted_p'
+]].copy()
     pre_df["neg_log_p"] = -np.log10(pre_df["p_value"])
 
     fig, ax = plt.subplots(figsize=(5.5, 5.5), dpi=300)
