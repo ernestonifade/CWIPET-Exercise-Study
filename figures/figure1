@@ -1,0 +1,259 @@
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+# =====================================================================
+# SYSTEM LAWS: Optimized Global Font and Formatting Controls
+# =====================================================================
+mpl.rcParams['svg.fonttype'] = 'none'  # Forces live text for Inkscape/Corel
+
+#plt.rcParams.update({
+#    'font.size': 7.5,            # Base size for optimal legibility
+#    'font.weight': 'bold',
+#    'axes.titlesize': 8,         # Standardized layout title size
+#    'axes.labelsize': 7.5,
+#    'xtick.labelsize': 6.5,
+#    'ytick.labelsize': 6.5,
+#    'axes.titleweight': 'bold',
+#    'axes.labelweight': 'bold',
+#    'legend.fontsize': 6.5,
+#    'legend.frameon': False
+#})
+
+plt.rcParams.update({
+    'font.family': 'Arial',
+    'font.size': 8,
+    'axes.titlesize': 9,
+    'axes.labelsize': 8,
+    'xtick.labelsize': 7,
+    'ytick.labelsize': 7,
+    'legend.fontsize': 7,
+    'axes.labelweight': 'bold',
+    'axes.titleweight': 'bold',
+    'figure.dpi': 300,   # for interactive display
+    'savefig.dpi': 600   # for publication output
+})
+
+# Results mapping table for titles
+stats_lookup = {
+    'sTNF-R1':       {'Log2FC': '+0.24', 'p': '0.0015'},
+    'BAFF/TNFSF13B': {'Log2FC': '+0.07', 'p': '0.0035'},
+    'Lactic Acid':   {'Log2FC': '+1.41', 'p': '0.035'} # 
+}
+
+# Filter long format data
+target_metabolites = list(stats_lookup.keys())
+plot_df = long_df[long_df['Metabolite'].isin(target_metabolites)].copy()
+
+# =====================================================================
+# LAYOUT SETUP: Matching maximum full width (7.15 inches)
+# =====================================================================
+# layout='constrained' serves as an automatic cushion to prevent squishing
+fig, axes = plt.subplots(1, 3, figsize=(6, 2.5), layout='constrained', sharex=False)
+axes = axes.flatten()
+
+# Loop through each metabolite and build trajectories
+for i, metabolite in enumerate(target_metabolites):
+    ax = axes[i]
+    sub_df = plot_df[plot_df['Metabolite'] == metabolite].copy()
+
+    # FIX: Run Log2 normalization dynamically on raw metrics so scales match
+    if metabolite != 'Lactic Acid':
+        sub_df['Value'] = np.log2(sub_df['Value'])
+
+    # Draw individual trajectory tracks
+    sns.lineplot(
+        data=sub_df, x='time', y='Value', hue='ID',
+        ax=ax, legend=False, palette='Blues_d', alpha=0.5, linewidth=1.2
+    )
+
+    # Use smaller point markers (s=25) to avoid overlapping blobs
+    sns.scatterplot(
+        data=sub_df, x='time', y='Value',
+        ax=ax, color='black', s=25, zorder=3
+    )
+
+    # Gather parameters
+    fc_val = stats_lookup[metabolite]['Log2FC']
+    p_val = stats_lookup[metabolite]['p']
+
+    # Title is driven strictly by your global size laws to prevent layout explosions
+    ax.set_title(f"Shift in {metabolite}\n($\\text{{Log}}_2\\text{{FC}}$ = {fc_val},\n p_adj = {p_val})", pad=6)
+
+    # Label changes reflecting your uniform log transformation
+    ax.set_xlabel("Timepoint")
+    ax.set_ylabel("Log2 Expression Value")
+    
+    #y_labels = ['Log2 Expression\n(Arbitrary Units)', 
+    #        'Log2 Expression\n(Arbitrary Units)', 
+    #        'Log Expressed Value)']
+
+    #for i, ax in enumerate(axes):
+    #    ax.set_ylabel(y_labels[i])
+    #ax.set_ylabel("Log2 Expression Value")
+
+    # Secure tick alignments securely
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(['Baseline', 'Post-Ex (10m)'])
+
+    # FIXED: Replaced standard string assignment with tick_params to prevent label shifting
+    ax.tick_params(axis='both')
+    ax.grid(axis='y', linestyle='--', alpha=0.2)
+
+# Save as clean vector asset for easy vector compilation
+plt.savefig("metabolites_uniform_panel.svg", format='svg')
+plt.show()
+
+
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from adjustText import adjust_text
+
+
+import matplotlib as mpl
+mpl.rcParams['svg.fonttype'] = 'none'
+
+plt.rcParams.update({
+    'font.family': 'Arial',
+    'font.size': 8,
+    'axes.titlesize': 9,
+    'axes.labelsize': 8,
+    'xtick.labelsize': 7,
+    'ytick.labelsize': 7,
+    'legend.fontsize': 7,
+    'axes.labelweight': 'bold',
+    'axes.titleweight': 'bold',
+    'figure.dpi': 300,   # for interactive display
+    'savefig.dpi': 600   # for publication output
+})
+# =====================================================================
+# 1. PREPROCESS DATA
+# =====================================================================
+pre_df = results_df[["Metabolite", "p_value",	"median_difference"]].copy()
+
+# Calculate -log10(p-adj) for plotting stability
+pre_df["neg_log_p"] = -np.log10(pre_df["p_value"])
+
+# =====================================================================
+# 2. DESIGN THE PUBLICATION-GRADE VOLCANO PLOT
+# =====================================================================
+
+fig, ax = plt.subplots(figsize=(5.5, 5.5), dpi=300)
+
+# Set significance threshold line (adjusted p < 0.05 -> -log10(0.05) = 1.301)
+p_thresh = -np.log10(0.05)
+p_adjust = -np.log10(0.0012)
+# Adjusted thresholds to perfectly align with your actual data clusters
+r_thresh_neg = 0
+r_thresh_pos = 0
+
+# Color coding vectors dynamically based on new precise thresholds
+colors = []
+for _, row in pre_df.iterrows():
+    if row["neg_log_p"] >= p_thresh and row["median_difference"] <= r_thresh_neg:
+        colors.append("blue")  # Significant Negative: Clear Blue #1976d2
+    elif row["neg_log_p"] >= p_thresh and row["median_difference"] >= r_thresh_pos:
+        colors.append("red")  # Significant Positive: Deep Red #c62828
+    else:
+        colors.append("#dcdcdc")  # Background noise: Clean Muted Grey
+
+# Plot all proteins
+ax.scatter(
+    pre_df["median_difference"],
+    pre_df["neg_log_p"],
+    c=colors,
+    s=20,
+    alpha=0.85,
+    edgecolors="black",
+    linewidths=0.4,
+    zorder=3,
+)
+
+# Draw critical academic threshold boundaries
+ax.axhline(p_thresh, color="red", linestyle=":", linewidth=1.2, zorder=1, xmax=0.88, label=f'p = < 0.05 (-log10 = {p_thresh:.2f})')
+ax.axvline(r_thresh_neg, color="gray", linestyle="--", linewidth=0.8, zorder=1)
+ax.axvline(r_thresh_pos, color="gray", linestyle="--", linewidth=0.8, zorder=1)
+ax.axhline(p_adjust, color="blue", linestyle=":", linewidth=1.2, zorder=1, xmax=0.88, label=f'p_adj = p < 0.001 (-log10 = 3.0)')
+ax.legend(loc='upper left')
+#ax.text(
+#    x=0.95,  # Position near right edge (in data coordinates)
+#    y=p_thresh + 0.02,  # Slightly above the line
+#    s='p = 0.05',
+#    #color='red',
+#    #fontsize=10,
+#    fontweight='bold',
+#    ha='right',
+#    va='bottom'
+#)
+
+# =====================================================================
+# 3. ADVANCED INTELLECTUAL ANNOTATION WITH FORCE-REPELLER
+# =====================================================================
+texts = []
+for _, row in pre_df.iterrows():
+    # Only pull labels for top-tier significance or high effect sizes to prevent clutter
+    if row["neg_log_p"] >= p_thresh and abs(row["median_difference"]) >= r_thresh_pos:
+        # To avoid overcrowding the middle tiers, label the highest impact points
+        #if row["neg_log_p"] >= 1.5 or abs(row["median_difference"]) >= 0.65:
+        if row["neg_log_p"] >= p_thresh or abs(row["median_difference"]) >= r_thresh_neg:
+            texts.append(
+                ax.text(
+                    row["median_difference"],
+                    row["neg_log_p"],
+                    row["Metabolite"],
+                    #fontsize=10,
+                    #weight="bold",
+                    color="#111111",
+                )
+            )
+
+# Execute the layout engine to actively push overlapping text away from dots and each other
+adjust_text(
+    texts,
+    arrowprops=dict(arrowstyle="-", color="#555555", linewidth=0.6, shrinkA=5), #shrinkA=10,
+    expand_points=(4, 4.5), #4.5, 5.5
+    expand_text=(2.5, 3.5),  #4.0, 6.0
+    ax=ax,
+)
+
+# Axis Customization
+ax.set_xlim(-2.60, 2.60)
+# Added extra padding at top (+0.7) so the engine has space to place high labels
+ax.set_ylim(0, pre_df["neg_log_p"].max() + 0.7)
+
+ax.set_xlabel(r"$\log_{2}$Fold change", weight="bold", labelpad=10)#, fontsize=12)
+ax.set_ylabel(r"$-\log_{10}$ ($p$-value)", weight="bold", labelpad=10)#, fontsize=12)
+ax.set_title(
+    "Cytokine-Metabolic Alterations: Post-exercise",
+    weight="bold",
+    pad=13,
+    loc="center",
+    #fontsize=13,
+)
+
+#from matplotlib.patches import Patch
+#legend_elements = [
+#    Patch(facecolor='#c62828', alpha=0.7, label='Significant Positive'),
+#    Patch(facecolor='#1976d2', alpha=0.7, label='Significant Negative'),
+#    Patch(facecolor='#dcdcdc', alpha=0.7, label='Not Significant')
+#]
+#ax.legend(handles=legend_elements, loc='lower left', frameon=True, 
+#          framealpha=0.9, fontsize=10)
+
+# Set x and y tick parameters to fontsize 12
+#ax.tick_params(axis='x', labelsize=12)
+#ax.tick_params(axis='y', labelsize=12)
+
+# Make tick labels bold
+#plt.setp(ax.get_xticklabels())#, fontweight='bold')
+#plt.setp(ax.get_yticklabels())#, fontweight='bold')
+
+sns.despine(trim=True)
+plt.tight_layout()
+plt.savefig("Partial_Corr EV_Size Vs Proteins_baseline.svg", bbox_inches="tight", dpi=1200)
+plt.show()
