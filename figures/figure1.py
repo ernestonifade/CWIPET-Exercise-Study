@@ -22,9 +22,9 @@ from utils.data_io import load_result_excel, load_data_excel
 # =====================================================================
 @st.cache_data
 def load_results():
-    df1       = load_result_excel('T-Three.xlsx')
-    df2       = load_result_excel('T-Four.xlsx')
-    wilcox_df = load_data_excel('results_fig1.xlsx')
+    df1       = load_data_excel('T-Three.xlsx')
+    df2       = load_data_excel('T-Four.xlsx')
+    wilcox_df = load_result_excel('results_fig1.xlsx')
 
     df1['time'] = 'time1'
     df2['time'] = 'time2'
