@@ -14,7 +14,7 @@ plt.rcParams['path.simplify'] = True
 plt.rcParams['path.simplify_threshold'] = 1.0
 plt.rcParams['agg.path.chunksize'] = 10000
 
-from utils.data_io import load_csv, load_result_excel, load_data_excel
+from utils.data_io import load_result_excel, load_data_excel
 
 
 # =====================================================================
