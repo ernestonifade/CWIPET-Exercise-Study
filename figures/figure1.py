@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import streamlit as st
-from utils import render_searchable_table
+from utils.data_io import render_searchable_table
 import warnings
 
 warnings.filterwarnings('ignore')
