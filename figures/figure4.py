@@ -170,6 +170,8 @@ def render_figure5():
     tab1, tab2, tab3, tab4 = st.tabs([
         "1️⃣ Metabolite vs Cytokine (Posst-exercise Heatmap)",
         "2️⃣ Metabolite vs Cytokine (Post-immersion Heatmap)",
+        "3️⃣ Posst-exercise (Partial Correlation Table)",
+        "4️⃣ Post-immersion (Partial Correlation Table)",
     ])
 
     with tab1:
