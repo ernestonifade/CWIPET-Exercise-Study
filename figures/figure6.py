@@ -22,8 +22,10 @@ def load_fig6_results():
         return pd.DataFrame()
 
     data = {
-        'Bodymetric_Met': safe_read('fig6_workspace_Bodymetric_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
-        'Bodytemp_Met': safe_read('fig6_workspace_Bodytemp_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
+        'Bodymetric_Met': safe_read('Bodymetric_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
+        'Bodytemp_Met': safe_read('Bodytemp_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
+        'Workspace_Bodymetric': safe_read('fig6_workspace_Bodymetric_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
+        'Workspace_Bodytemp': safe_read('fig6_workspace_Bodytemp_Cytmetb_Omni_Multi_Omic_Interaction_Master_Matrix.csv'),
     }
     return data
 
