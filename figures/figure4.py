@@ -70,7 +70,7 @@ def render_clustermap(df_source, title_text, xlabel, ylabel):
         edgecolor="white",
         cbar_kws={"label": "Partial Correlation (r)", "orientation": "horizontal"},
         cbar=True,
-        figsize=(6, 5),
+        figsize=(5, 4),
         dendrogram_ratio=0.08,
         tree_kws={"linewidths": 1.5, "colors": "#424242"}
     )
