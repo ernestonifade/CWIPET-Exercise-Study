@@ -56,7 +56,7 @@ def render_clustermap(df_source, title_text, xlabel, ylabel):
         filtered = filtered[filtered['TimeWindow'] == filtered['TimeWindow'].iloc[0]]
 
     df_heatmap = filtered.pivot_table(index='Variable_A', columns='Variable_B', values='r').fillna(0.0)
-    p_adj_pivot = filtered.pivot_table(index='Variable_A', columns='Variable_B', values='p_adj').fillna(1.0)
+    p_adj_pivot = filtered.pivot_table(index='Variable_A', columns='Variable_B', values='p_val').fillna(1.0)
 
     if df_heatmap.shape[0] < 2 or df_heatmap.shape[1] < 2:
         st.warning("⚠️ Insufficient clustered dimensions after applying filters.")
