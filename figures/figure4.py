@@ -46,7 +46,7 @@ def render_clustermap(df_source, title_text, xlabel, ylabel):
         st.warning("⚠️ No data available for this integration view.")
         return
 
-    filtered = df_source[(df_source['p_adj'] < 0.05) & (df_source['r'].abs() > 0.5)].copy()
+    filtered = df_source[(df_source['p_val'] < 0.05) & (df_source['r'].abs() > 0.5)].copy()
     if filtered.empty:
         st.info("ℹ️ No feature pairs met the strict filtering criteria (FDR < 0.05 & |r| > 0.5).")
         return
