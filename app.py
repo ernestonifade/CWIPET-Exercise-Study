@@ -43,7 +43,7 @@ selected_figure = st.sidebar.radio(
         "Figure 1: Metabolite and Cytokine responses to different degrees of CWI",
         "Figure 2: Metabolite and Cytokine correlations in response to CWI",
         "Figure 3: Pathway enrichment correlating cytokines and metabolites",
-        "Figure 4: Body temperatures responses to different degrees of CWI",
+        "Figure 4: Metabolite and Cytokine Correlations",
         "Figure 5: Metabolite response to CWI given bodymetrics",
         "Figure 6: Cytokine response to CWI given bodymetrics and bodytemperatures",
     ],
@@ -64,7 +64,7 @@ elif selected_figure.startswith("Figure 3"):
     render_figure3()  # render_figure3() when ready
 
 elif selected_figure.startswith("Figure 4"):
-    pass  # render_figure4() when ready
+    render_figure4()  # render_figure4() when ready
 
 elif selected_figure.startswith("Figure 5"):
     pass  # render_figure5() when ready
