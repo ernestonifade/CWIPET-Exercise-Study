@@ -54,13 +54,13 @@ def render_top_interactions(lmm_df, final_workspace):
   })
 
   # 1. Isolate the top 4 strongest individual interaction rows
-  top_4_interactions = lmm_df.head(4)
-  if top_4_interactions.empty:
+  top_6_interactions = lmm_df.head(6)
+  if top_6_interactions.empty:
     st.warning("No interaction data available to plot.")
     return None
 
   # 2. Initialize a 2x2 multi-panel layout
-  fig, axes = plt.subplots(2, 2, figsize=(11, 9), dpi=300)
+  fig, axes = plt.subplots(3, 3, figsize=(11, 9), dpi=300)
   axes = axes.flatten()  # Flatten into a 1D array to loop easily
 
   # Define high-contrast, colorblind-friendly cohort palette
@@ -71,7 +71,7 @@ def render_top_interactions(lmm_df, final_workspace):
   }
 
   # 3. Step through your top 4 hits and construct regression profiles
-  for i, (_, row) in enumerate(top_4_interactions.iterrows()):
+  for i, (_, row) in enumerate(top_6_interactions.iterrows()):
     if i >= len(axes):
       break
     metric_col = row["Variable"]
