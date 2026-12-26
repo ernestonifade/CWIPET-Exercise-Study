@@ -181,7 +181,7 @@ def render_figure4():
         )
 
     with tab3:
-    render_searchable_table(data['post_exercise'], "Metabolites vs. Cytokines", key_suffix="post_exercise")
+        render_searchable_table(data['post_exercise'], "Metabolites vs. Cytokines", key_suffix="post_exercise")
 
     with tab4:
         render_searchable_table(data['post_immersion'], "Metabolites vs. Cytokines", key_suffix="post_immersion")
