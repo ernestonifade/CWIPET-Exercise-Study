@@ -74,7 +74,7 @@ def render_top_interactions(lmm_df, final_workspace):
   for i, (_, row) in enumerate(top_4_interactions.iterrows()):
     if i >= len(axes):
       break
-    metric_col = row["Physical_Metric"]
+    metric_col = row["Variable"]
     molecule_col = f"{row['Molecular_Target']}_avg_delta"
     ax = axes[i]
 
