@@ -187,10 +187,10 @@ def render_ols_searchable_table(df_input, title_prefix):
   with col2:
     st.metric('Significant Interactions', len(filtered_df))
 
-  # Search across Physical Metrics or Molecular Targets
+  # Search across Variable or Molecular Targets
   if search_query:
     mask = (
-        filtered_df['Physical_Metric'].str.contains(
+        filtered_df['Variable'].str.contains(
             search_query, case=False, na=False
         )
         | filtered_df['Molecular_Target'].str.contains(
