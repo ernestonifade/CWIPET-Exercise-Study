@@ -93,7 +93,7 @@ def render_top_interactions(lmm_df, final_workspace):
     # Generate separate group slope trends with 95% confidence intervals
     for grp, color, lbl in [
         ("Group_22C", custom_palette["Group_22C"], "22°C"),
-        ("Control", custom_palette["Control"], "Control"),
+        ("Group_Control", custom_palette["Group_Control"], "Control"),
         ("Group_8C", custom_palette["Group_8C"], "8°C"),
         
     ]:
@@ -211,8 +211,8 @@ def render_ols_searchable_table(df_input, title_prefix):
       'Model_R2',
       'Simple_Slope_8C',
       'Simple_Slope_8C_P',
-      'Simple_Slope_15C',
-      'Simple_Slope_15C_P',
+      'Simple_slope_controlC',
+      'Simple_slope_controlC_P',
       'Simple_Slope_22C',
       'Simple_Slope_22C_P',
   ]
@@ -246,13 +246,13 @@ def render_figure6():
 
     with tab1:
         st.subheader("Figure 6: Bodymetric Multi-Omic Interactions Grid")
-        fig_to_display = render_top_interactions(data['Bodymetric_Met'])
+        fig_to_display = render_top_interactions(data['Bodymetric_Met'], data['Workspace_Bodymetric'])
         if fig_to_display is not None:
             st.pyplot(fig_to_display)
 
    with tab2:
         st.subheader("Figure 7: Bodytemp Multi-Omic Interactions Grid")
-        fig_to_display = render_top_interactions(data['Bodytemp_Met'])
+        fig_to_display = render_top_interactions(data['Bodytemp_Met'], data['Workspace_Bodytemp'])
         if fig_to_display is not None:
             st.pyplot(fig_to_display)
 
