@@ -60,7 +60,7 @@ def render_top_interactions(lmm_df, final_workspace):
     return None
 
   # 2. Initialize a 2x2 multi-panel layout
-  fig, axes = plt.subplots(3, 3, figsize=(11, 9), dpi=300)
+  fig, axes = plt.subplots(2, 3, figsize=(11, 9), dpi=300)
   axes = axes.flatten()  # Flatten into a 1D array to loop easily
 
   # Define high-contrast, colorblind-friendly cohort palette
