@@ -66,7 +66,7 @@ def render_top_interactions(lmm_df, final_workspace):
   # Define high-contrast, colorblind-friendly cohort palette
   custom_palette = {
       "Group_8C": "#002df5",  # Electric Blue (Extreme Cold)
-      "Control": "#00f5d4",  # Neon Cyan (Cool Water)
+      "Group_Control": "#00f5d4",  # Neon Cyan (Cool Water)
       "Group_22C": "#f57a00",  # Deep Orange (Control)
   }
 
@@ -237,12 +237,12 @@ def render_figure6():
 
     data = load_fig6_results()
 
-    tab1, tab2, tab3 = st.tabs([
-        "1️⃣  fig6: Bodymetrics Interaction on Cytokines/Metabolites",
-        "2️⃣  fig7: Bodytemp Interaction on Cytokines/Metabolites
-        "3️⃣ Table: CWI x Bodymetrics Interaction on Cytokines/Metabolites",
-        "4️⃣ Table: CWI x Bodytemp Interaction on Cytokines/Metabolites",
-    ])
+    tab1, tab2, tab3, tab4 = st.tabs([
+    "1️⃣  fig6: Bodymetrics Interaction on Cytokines/Metabolites",
+    "2️⃣  fig7: Bodytemp Interaction on Cytokines/Metabolites",
+    "3️⃣ Table: CWI x Bodymetrics Interaction on Cytokines/Metabolites",
+    "4️⃣ Table: CWI x Bodytemp Interaction on Cytokines/Metabolites",
+])
 
     with tab1:
         st.subheader("Figure 6: Bodymetric Multi-Omic Interactions Grid")
@@ -250,7 +250,7 @@ def render_figure6():
         if fig_to_display is not None:
             st.pyplot(fig_to_display)
 
-   with tab2:
+    with tab2:
         st.subheader("Figure 7: Bodytemp Multi-Omic Interactions Grid")
         fig_to_display = render_top_interactions(data['Bodytemp_Met'], data['Workspace_Bodytemp'])
         if fig_to_display is not None:
