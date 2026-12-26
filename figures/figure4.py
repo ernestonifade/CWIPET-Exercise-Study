@@ -110,7 +110,7 @@ def render_clustermap(df_source, title_text, xlabel, ylabel):
     plt.close(g.fig)
 
 
-def render_searchable_table(df_input, title_prefix):
+def render_searchable_table(df_input, title_prefix, key_suffix=""):
     st.subheader(f"{title_prefix} - Partial Correlation Table")
     if df_input.empty:
         st.info("No records loaded.")
@@ -118,25 +118,35 @@ def render_searchable_table(df_input, title_prefix):
 
     filtered_df = df_input[df_input['p_val'] < 0.05].copy()
 
+    key = f"search_{title_prefix}_{key_suffix}".replace(" ", "_")
+
     col1, col2 = st.columns([3, 1])
     with col1:
-        search_query = st.text_input(f"🔍 Search {title_prefix} Features:", "", key=f"search_{title_prefix}")
+        search_query = st.text_input(
+            f"🔍 Search {title_prefix} Features:", "",
+            key=key,
+        )
     with col2:
         st.metric("Significant Pairs (p < 0.05)", len(filtered_df))
 
     if search_query:
-        mask = filtered_df['Variable_A'].str.contains(search_query, case=False, na=False) | \
-               filtered_df['Variable_B'].str.contains(search_query, case=False, na=False)
+        mask = (
+            filtered_df['Variable_A'].str.contains(search_query, case=False, na=False)
+            | filtered_df['Variable_B'].str.contains(search_query, case=False, na=False)
+        )
         filtered_df = filtered_df[mask]
 
-    display_cols = [c for c in ['Variable_A', 'Variable_B', 'n', 'df', 'r', 'CI_95%', 'p_val', 'p_adj', 'is_significant'] if c in filtered_df.columns]
+    display_cols = [
+        c for c in ['Variable_A', 'Variable_B', 'n', 'df', 'r',
+                   'CI_95%', 'p_val', 'p_adj', 'is_significant']
+        if c in filtered_df.columns
+    ]
 
     st.dataframe(
         filtered_df[display_cols].sort_values(by='p_val'),
         use_container_width=True,
-        hide_index=True
+        hide_index=True,
     )
-
 
 def render_figure4():
     st.title("🧬 Figure 4: Multi-Modal Integration Dashboard")
@@ -171,7 +181,7 @@ def render_figure4():
         )
 
     with tab3:
-        render_searchable_table(data['post_exercise'], "Metabolites vs. Cytokines")
+    render_searchable_table(data['post_exercise'], "Metabolites vs. Cytokines", key_suffix="post_exercise")
 
     with tab4:
-        render_searchable_table(data['post_immersion'], "Metabolites vs. Cytokines")
+        render_searchable_table(data['post_immersion'], "Metabolites vs. Cytokines", key_suffix="post_immersion")
