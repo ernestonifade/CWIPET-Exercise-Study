@@ -82,7 +82,7 @@ def render_clustermap(df_source, title_text, xlabel, ylabel):
     g.ax_heatmap.xaxis.label.set_position((0.5, -0.1))
     g.ax_heatmap.yaxis.label.set_text(ylabel)
 
-    g.ax_cbar.set_position([0.05, -0.02, 0.5, 0.03])
+    g.ax_cbar.set_position([0.01, -0.02, 0.5, 0.03])
     plt.setp(g.ax_cbar.xaxis.label, fontsize=8, fontweight='bold')
     g.ax_cbar.tick_params(axis='x', labelsize=7)
     g.ax_cbar.xaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f'))
