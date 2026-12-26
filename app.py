@@ -17,7 +17,7 @@ from figures.figure1 import load_results, render_figure1
 from figures.figure3 import load_fig3_results, render_figure3
 from figures.figure4 import load_fig4_results, render_figure4
 # from figures.fig5 import load_fig5_results, render_figure5
- from figures.fig6 import load_fig6_results, render_figure6
+from figures.fig6 import load_fig6_results, render_figure6
 
 
 # --- 1. PAGE CONFIG ---
