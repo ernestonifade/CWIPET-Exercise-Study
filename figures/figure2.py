@@ -6,6 +6,32 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import matplotlib as mpl
 
+# =====================================================================
+# LOADER (GitHub)
+# =====================================================================
+@st.cache_data
+def load_results():
+    df1       = load_data_excel('T-Three.xlsx')
+    df2       = load_data_excel('T-Four.xlsx')
+    wilcox_df = load_result_excel('results_fig1.xlsx')
+
+    df1['time'] = 'time1'
+    df2['time'] = 'time2'
+    df1['ID'] = df1.index
+    df2['ID'] = df2.index
+
+    long_dfs = pd.concat([df1, df2], ignore_index=True)
+    metabolite_cols = long_dfs.columns.drop(['ID', 'time']).tolist()
+
+    long_df = long_dfs.melt(
+        id_vars=['ID', 'time'],
+        value_vars=metabolite_cols,
+        var_name='Metabolite',
+        value_name='Value'
+    )
+    return long_df, wilcox_df
+
+
 mpl.rcParams['svg.fonttype'] = 'none'
 plt.rcParams.update({
 'font.family': 'Arial',
