@@ -32,12 +32,12 @@ load_fig5_results = load_results
 # HELPERS — ANCOVA omnibus (used by the volcano & the summary table)
 # =====================================================================
 TARGET_METABOLITES = [
-    'Muscle Temp2 (°C )',      
-    'Muscle Temp3 (°C )',    
-    'Muscle Temp1 (°C )',       
-    'Mean Body Temp (°C )',    
-    'Mean Skin Temp (°C )',
-    'Core Temp (°C )'
+    'Muscle Temp2 (°C)',
+    'Muscle Temp3 (°C)',
+    'Muscle Temp1 (°C)',
+    'Mean Body Temp (°C)',
+    'Mean Skin Temp (°C)',
+    'Core Temp (°C)',
 ]
 
 
