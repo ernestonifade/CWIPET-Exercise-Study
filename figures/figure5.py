@@ -182,22 +182,14 @@ TARGET_TEMPS = [
 ]
 
 
-def _fit_wilcoxon_temp(wilcox_df , metabolites=TARGET_TEMPS):
-    """
-    Returns:
-      results_df  : one row per temp — Wilcoxon p-value, n, mean Δ, mean |Δ|
-      abs_change  : 1-column DataFrame (abs change per temp) ready for the heatmap
-      p_dict      : temp → p-value
-    Wilcoxon signed-rank on paired (Post_immersion − Post_exercise) per subject,
-    ignoring Group assignment.
-    """
+def _fit_wilcoxon_temp(long_df, metabolites=TARGET_TEMPS):
     from scipy.stats import wilcoxon
-
     rows = []
     p_dict = {}
+    group_matrix = {}
 
     for metabolite in metabolites:
-        metabolite_df = wilcox_df [wilcox_df ['Metabolite'] == metabolite].copy()
+        metabolite_df = long_df[long_df['Metabolite'] == metabolite].copy()
         if metabolite_df.empty:
             continue
 
@@ -206,7 +198,6 @@ def _fit_wilcoxon_temp(wilcox_df , metabolites=TARGET_TEMPS):
             columns='Time',
             values='Value',
         ).reset_index()
-
         wide_df = wide_df.rename(columns={
             'Baseline': 'Baseline',
             'Post-exercise': 'Post_exercise',
@@ -220,26 +211,26 @@ def _fit_wilcoxon_temp(wilcox_df , metabolites=TARGET_TEMPS):
         if len(wide_df) < 6:
             continue
 
-        delta = wide_df['Post_exercise'] - wide_df['Baseline']
+        wide_df['Delta'] = wide_df['Post_exercise'] - wide_df['Baseline']
+        delta_all = wide_df['Delta']
 
         try:
-            stat, p_val = wilcoxon(delta, zero_method='wilcox', alternative='two-sided')
+            stat, p_val = wilcoxon(delta_all, zero_method='wilcox', alternative='two-sided')
         except Exception as e:
             print(f"Wilcoxon failed for {metabolite}: {type(e).__name__}: {e}")
             continue
 
-        mean_delta = float(delta.mean())
-        mean_abs = float(delta.abs().mean())
-        median_delta = float(delta.median())
-
         p_dict[metabolite] = float(p_val)
+
+        # Mean signed delta per group — for the heatmap columns
+        grp_means = wide_df.groupby('Group')['Delta'].mean()
+        group_matrix[metabolite] = grp_means
 
         rows.append({
             'Metabolite': metabolite,
-            'n': len(delta),
-            'Mean_Delta': mean_delta,
-            'Median_Delta': median_delta,
-            'Mean_Abs_Change': mean_abs,
+            'n': len(delta_all),
+            'Mean_Delta': float(delta_all.mean()),
+            'Median_Delta': float(delta_all.median()),
             'Wilcoxon_stat': float(stat),
             'p-value': float(p_val),
         })
@@ -248,25 +239,21 @@ def _fit_wilcoxon_temp(wilcox_df , metabolites=TARGET_TEMPS):
         pd.DataFrame(rows)
         if rows
         else pd.DataFrame(columns=['Metabolite', 'n', 'Mean_Delta',
-                                    'Median_Delta', 'Mean_Abs_Change',
-                                    'Wilcoxon_stat', 'p-value'])
+                                    'Median_Delta', 'Wilcoxon_stat', 'p-value'])
     )
 
-    if not results_df.empty:
-        results_df = results_df.set_index('Metabolite')
-        abs_change = results_df[['Mean_Abs_Change']].copy()
-        # Single "Unassigned Groups" column to mimic the reference figure
-        abs_change.columns = pd.Index(['Unassigned Groups'])
+    if group_matrix:
+        delta_matrix = pd.DataFrame(group_matrix).T  # rows=metabolite, cols=Group
     else:
-        abs_change = pd.DataFrame()
+        delta_matrix = pd.DataFrame()
 
-    return results_df.reset_index(), abs_change, p_dict
+    return results_df, delta_matrix, p_dict
 
 
 # =====================================================================
 # VIEW: Absolute-temperature-change heatmap (Wilcoxon significance)
 # =====================================================================
-def render_temp_heatmap(wilcox_df ):
+def render_temp_heatmap(wilcox_df):
     mpl.rcParams['svg.fonttype'] = 'none'
     plt.rcParams.update({
         'font.family': 'Arial',
@@ -282,46 +269,55 @@ def render_temp_heatmap(wilcox_df ):
         'savefig.dpi': 600,
     })
 
-    results_df, abs_change, p_dict = _fit_wilcoxon_temp(wilcox_df )
+    results_df, delta_matrix, p_dict = _fit_wilcoxon_temp(wilcox_df)
 
-    if abs_change.empty:
+    if delta_matrix.empty:
         st.warning("No temperature results — check TARGET_TEMPS names and Time labels.")
         return
 
-    # Order rows as TARGET_TEMPS (only those present)
-    ordered = [m for m in TARGET_TEMPS if m in abs_change.index]
-    abs_change = abs_change.loc[ordered]
+    # Order rows and columns as desired
+    ordered_rows = [m for m in TARGET_TEMPS if m in delta_matrix.index]
+    delta_matrix = delta_matrix.loc[ordered_rows]
 
-    # Y-labels: metabolite + significance p
+    desired_cols = ['22°C', 'Control', '8°C']   # or whatever your labels are
+    existing_cols = [g for g in desired_cols if g in delta_matrix.columns]
+    if existing_cols:
+        delta_matrix = delta_matrix[existing_cols]
+
+    # Y-labels with p-values
     y_labels = []
-    for met in abs_change.index:
+    for met in delta_matrix.index:
         pval = p_dict.get(met, 1.0)
         p_str = 'p<0.001' if pval < 0.001 else f'p={pval:.3f}'
         y_labels.append(f"{met} ({p_str})")
 
-    vmax = float(abs_change.values.max()) if abs_change.size else 1.0
-    vmin = float(abs_change.values.min()) if abs_change.size else 0.0
+    delta_matrix.index.name = None
 
-    fig, ax = plt.subplots(figsize=(3.4, 3.2))
+    # Symmetric scale to match the reference (-3 to +3)
+    max_abs = float(np.nanmax(np.abs(delta_matrix.values))) if delta_matrix.size else 1.0
+    vmax = max(3.0, max_abs)   # reference cbar goes to at least 3
+
+    fig, ax = plt.subplots(figsize=(4.5, 3.4))
 
     sns.heatmap(
-        abs_change,
-        annot=True,
-        fmt=".1f",
+        delta_matrix,
+        annot=False,               # no annotations (matches reference)
         cmap="coolwarm",
         center=0,
         vmin=-vmax, vmax=vmax,
-        cbar_kws={'label': 'ABS ΔTemperature °C'},
         linewidths=0.5,
+        linecolor='white',
+        cbar_kws={'label': 'ABS ΔTemperature °C'},
         ax=ax,
     )
 
     ax.set_yticklabels(y_labels, rotation=0, fontsize=7)
-    ax.set_xticklabels(ax.get_xticklabels(), rotation=0, fontsize=7)
-    ax.set_title('Post-Exercise ΔTemp', fontsize=9, fontweight='bold', pad=8)
+    ax.set_xticklabels([])         # hide column labels
     ax.set_xlabel('Unassigned Groups', fontsize=8, labelpad=5, fontweight='bold')
+    ax.set_ylabel('')
+    ax.set_title('Post-Exercise ΔTemp', fontsize=9, fontweight='bold', pad=8)
 
-    plt.subplots_adjust(left=0.42, right=0.95, top=0.85, bottom=0.25)
+    plt.subplots_adjust(left=0.45, right=0.92, top=0.88, bottom=0.22)
 
     st.pyplot(fig)
     plt.close(fig)
