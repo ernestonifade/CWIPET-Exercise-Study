@@ -13,7 +13,7 @@ import streamlit as st
 
 # --- Figure imports (uncommented as you add them) ---
 from figures.figure1 import load_results, render_figure1
-# from figures.fig2 import load_fig2_results, render_figure2
+from figures.figure2 import load_fig2_results, render_figure2
 from figures.figure3 import load_fig3_results, render_figure3
 from figures.figure4 import load_fig4_results, render_figure4
 # from figures.fig5 import load_fig5_results, render_figure5
@@ -58,8 +58,8 @@ if selected_figure.startswith("Figure 1"):
     render_figure1()
 
 elif selected_figure.startswith("Figure 2"):
-    pass  # render_figure2() when ready
-
+    render_figure2()
+    
 elif selected_figure.startswith("Figure 3"):
     render_figure3()  # render_figure3() when ready
 
