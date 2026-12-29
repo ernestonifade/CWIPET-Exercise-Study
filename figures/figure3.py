@@ -85,10 +85,10 @@ def render_pca_trio(pca_scores_df):
     ev1 = sub_scores['EV_PC1'].iloc[0]
     ev2 = sub_scores['EV_PC2'].iloc[0]
 
-    order = ('8C', 'Control', '22C')
-    colors = ('#002df5', '#6a6a6a', '#f57a00')
+    order = ('22C', 'Control', '8C')
+    colors = {'#f57a00', '#00f5d4', '#002df5'}
     palette = {lvl: col for lvl, col in zip(order, colors)}
-    markers = {'8C': 'o', 'Control': 's', '22C': '^'}
+    markers = {'22C': 'o', 'Control': 's', '8C': '^'}
 
     present_levels = [lvl for lvl in order if lvl in sub_scores['group'].values]
 
