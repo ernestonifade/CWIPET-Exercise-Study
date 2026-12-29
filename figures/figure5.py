@@ -167,6 +167,165 @@ def render_emm_heatmap(long_df):
     st.pyplot(fig)
     plt.close(fig)
 
+
+# =====================================================================
+# TEMPERATURE: Wilcoxon signed-rank + absolute-change heatmap
+# =====================================================================
+TARGET_TEMPS = [
+    'Core Temp (°C)',
+    'Mean Body Temp (°C)',
+    'Mean Skin Temp (°C)',
+    '1cm Muscle Temp (°C)',
+    '2cm Muscle Temp (°C)',
+    '3cm Muscle Temp (°C)',
+]
+
+
+def _fit_wilcoxon_temp(long_df, metabolites=TARGET_TEMPS):
+    """
+    Returns:
+      results_df  : one row per temp — Wilcoxon p-value, n, mean Δ, mean |Δ|
+      abs_change  : 1-column DataFrame (abs change per temp) ready for the heatmap
+      p_dict      : temp → p-value
+    Wilcoxon signed-rank on paired (Post_immersion − Post_exercise) per subject,
+    ignoring Group assignment.
+    """
+    from scipy.stats import wilcoxon
+
+    rows = []
+    p_dict = {}
+
+    for metabolite in metabolites:
+        metabolite_df = long_df[long_df['Metabolite'] == metabolite].copy()
+        if metabolite_df.empty:
+            continue
+
+        wide_df = metabolite_df.pivot_table(
+            index=['Subject_ID', 'Group'],
+            columns='Time',
+            values='Value',
+        ).reset_index()
+
+        wide_df = wide_df.rename(columns={
+            'Baseline': 'Baseline',
+            'Post-exercise': 'Post_exercise',
+        })
+
+        required = {'Baseline', 'Post_exercise'}
+        if not required.issubset(wide_df.columns):
+            continue
+
+        wide_df = wide_df.dropna(subset=['Baseline', 'Post_exercise'])
+        if len(wide_df) < 6:
+            continue
+
+        delta = wide_df['Post_exercise'] - wide_df['Baseline']
+
+        try:
+            stat, p_val = wilcoxon(delta, zero_method='wilcox', alternative='two-sided')
+        except Exception as e:
+            print(f"Wilcoxon failed for {metabolite}: {type(e).__name__}: {e}")
+            continue
+
+        mean_delta = float(delta.mean())
+        mean_abs = float(delta.abs().mean())
+        median_delta = float(delta.median())
+
+        p_dict[metabolite] = float(p_val)
+
+        rows.append({
+            'Metabolite': metabolite,
+            'n': len(delta),
+            'Mean_Delta': mean_delta,
+            'Median_Delta': median_delta,
+            'Mean_Abs_Change': mean_abs,
+            'Wilcoxon_stat': float(stat),
+            'p-value': float(p_val),
+        })
+
+    results_df = (
+        pd.DataFrame(rows)
+        if rows
+        else pd.DataFrame(columns=['Metabolite', 'n', 'Mean_Delta',
+                                    'Median_Delta', 'Mean_Abs_Change',
+                                    'Wilcoxon_stat', 'p-value'])
+    )
+
+    if not results_df.empty:
+        results_df = results_df.set_index('Metabolite')
+        abs_change = results_df[['Mean_Abs_Change']].copy()
+        # Single "Unassigned Groups" column to mimic the reference figure
+        abs_change.columns = pd.Index(['Unassigned Groups'])
+    else:
+        abs_change = pd.DataFrame()
+
+    return results_df.reset_index(), abs_change, p_dict
+
+
+# =====================================================================
+# VIEW: Absolute-temperature-change heatmap (Wilcoxon significance)
+# =====================================================================
+def render_temp_heatmap(long_df):
+    mpl.rcParams['svg.fonttype'] = 'none'
+    plt.rcParams.update({
+        'font.family': 'Arial',
+        'font.size': 8,
+        'axes.titlesize': 9,
+        'axes.labelsize': 8,
+        'xtick.labelsize': 7,
+        'ytick.labelsize': 7,
+        'legend.fontsize': 7,
+        'axes.labelweight': 'bold',
+        'axes.titleweight': 'bold',
+        'figure.dpi': 200,
+        'savefig.dpi': 600,
+    })
+
+    results_df, abs_change, p_dict = _fit_wilcoxon_temp(long_df)
+
+    if abs_change.empty:
+        st.warning("No temperature results — check TARGET_TEMPS names and Time labels.")
+        return
+
+    # Order rows as TARGET_TEMPS (only those present)
+    ordered = [m for m in TARGET_TEMPS if m in abs_change.index]
+    abs_change = abs_change.loc[ordered]
+
+    # Y-labels: metabolite + significance p
+    y_labels = []
+    for met in abs_change.index:
+        pval = p_dict.get(met, 1.0)
+        p_str = 'p<0.001' if pval < 0.001 else f'p={pval:.3f}'
+        y_labels.append(f"{met} ({p_str})")
+
+    vmax = float(abs_change.values.max()) if abs_change.size else 1.0
+    vmin = float(abs_change.values.min()) if abs_change.size else 0.0
+
+    fig, ax = plt.subplots(figsize=(3.4, 3.2))
+
+    sns.heatmap(
+        abs_change,
+        annot=True,
+        fmt=".1f",
+        cmap="coolwarm",
+        center=0,
+        vmin=-vmax, vmax=vmax,
+        cbar_kws={'label': 'ABS ΔTemperature °C'},
+        linewidths=0.5,
+        ax=ax,
+    )
+
+    ax.set_yticklabels(y_labels, rotation=0, fontsize=7)
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=0, fontsize=7)
+    ax.set_title('Post-Exercise ΔTemp', fontsize=9, fontweight='bold', pad=8)
+    ax.set_xlabel('Unassigned Groups', fontsize=8, labelpad=5, fontweight='bold')
+
+    plt.subplots_adjust(left=0.42, right=0.95, top=0.85, bottom=0.25)
+
+    st.pyplot(fig)
+    plt.close(fig)
+
+
 # =====================================================================
 # VIEW 3: ANCOVA summary table
 # =====================================================================
