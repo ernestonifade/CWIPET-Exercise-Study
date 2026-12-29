@@ -22,7 +22,7 @@ from figures.figure6 import load_fig6_results, render_figure6
 
 # --- 1. PAGE CONFIG ---
 st.set_page_config(
-    page_title="CWIPET Rest Study Dashboard",
+    page_title="CWIPET Exercise Study Dashboard",
     page_icon="🧬",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -30,7 +30,7 @@ st.set_page_config(
 
 # ... (keep your existing CSS blocks exactly as they are) ...
 
-st.title("🧬 Cold-Water Immersion Rest Study")
+st.title("🧬 Cold-Water Immersion Exercise Study")
 st.caption("Interactive Manuscript Dashboard & Statistical Summary")
 st.markdown("---")
 
@@ -40,12 +40,12 @@ st.sidebar.header("📌 Navigation")
 selected_figure = st.sidebar.radio(
     "Select Figure:",
     [
-        "Figure 1: Metabolite and Cytokine responses to different degrees of CWI",
-        "Figure 2: Metabolite and Cytokine correlations in response to CWI",
-        "Figure 3: Pathway enrichment correlating cytokines and metabolites",
-        "Figure 4: Metabolite and Cytokine Correlations",
-        "Figure 5: Metabolite response to CWI given bodymetrics",
-        "Figure 6: Cytokine response to CWI given bodymetrics and bodytemperatures",
+        "Figure 1: Metabolite/Cytokine Alteration Post-exercise",
+        "Figure 2: Metabolite/Cytokine Alteration Post-immersion",
+        "Figure 3: Post-immersion PCA Analysis",
+        "Figure 4: Metabolite/Cytokine Correlations",
+        "Figure 5: Chnages in Bodytemperatures",
+        "Figure 6: Influence of Bodymetrics and Bodytemperatures",
     ],
     index=0,
 )
