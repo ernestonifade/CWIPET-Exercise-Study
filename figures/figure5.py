@@ -22,7 +22,8 @@ from utils.data_io import render_searchable_table, load_result_excel, load_data_
 def load_results():
     long_df  = load_data_excel('ancova_data_temp.xlsx')
     post_hoc = load_result_excel('ancova_temp_posthoc_results.xlsx')
-    return long_df, post_hoc
+    wilcox_df  = load_data_excel('temp_data.xlsx')
+    return long_df, post_hoc, wilcox_df 
 
 
 load_fig5_results = load_results
@@ -181,7 +182,7 @@ TARGET_TEMPS = [
 ]
 
 
-def _fit_wilcoxon_temp(long_df, metabolites=TARGET_TEMPS):
+def _fit_wilcoxon_temp(wilcox_df , metabolites=TARGET_TEMPS):
     """
     Returns:
       results_df  : one row per temp — Wilcoxon p-value, n, mean Δ, mean |Δ|
@@ -196,7 +197,7 @@ def _fit_wilcoxon_temp(long_df, metabolites=TARGET_TEMPS):
     p_dict = {}
 
     for metabolite in metabolites:
-        metabolite_df = long_df[long_df['Metabolite'] == metabolite].copy()
+        metabolite_df = wilcox_df [wilcox_df ['Metabolite'] == metabolite].copy()
         if metabolite_df.empty:
             continue
 
@@ -265,7 +266,7 @@ def _fit_wilcoxon_temp(long_df, metabolites=TARGET_TEMPS):
 # =====================================================================
 # VIEW: Absolute-temperature-change heatmap (Wilcoxon significance)
 # =====================================================================
-def render_temp_heatmap(long_df):
+def render_temp_heatmap(wilcox_df ):
     mpl.rcParams['svg.fonttype'] = 'none'
     plt.rcParams.update({
         'font.family': 'Arial',
@@ -281,7 +282,7 @@ def render_temp_heatmap(long_df):
         'savefig.dpi': 600,
     })
 
-    results_df, abs_change, p_dict = _fit_wilcoxon_temp(long_df)
+    results_df, abs_change, p_dict = _fit_wilcoxon_temp(wilcox_df )
 
     if abs_change.empty:
         st.warning("No temperature results — check TARGET_TEMPS names and Time labels.")
@@ -400,9 +401,8 @@ def render_figure5():
 
     selected_view = st.selectbox(
         'Select Section View:',
-        [
+        [   '🔥 Post-exercise Absolute Temperature change Heatmap',
             '🔥 Post-immersion Adjusted EMMs Heatmap',
-            '🔥 Post-exercise Adjusted EMMs Heatmap)',
             '📄 ANCOVA Model Summary Table',
             '🔍 Post-Hoc Pairwise Contrasts',
         ],
@@ -410,11 +410,11 @@ def render_figure5():
 
     st.markdown('---')
 
-    if selected_view == '🔥 Post-immersion Adjusted EMMs Heatmap':
-        render_emm_heatmap(long_df)
+    if selected_view == '🔥 Post-exercise Absolute Temperature change Heatmap':
+        render_temp_heatmap(wilcox_df)
 
-    elif selected_view == '🔥 Post-exercise Adjusted EMMs Heatmap)':
-        pass#render_volcano_view(long_df)
+    elif selected_view == '🔥 Post-immersion Adjusted EMMs Heatmap)':
+        render_emm_heatmap(long_df)
 
     elif selected_view == '📄 ANCOVA Model Summary Table':
         render_ancova_table(long_df)
