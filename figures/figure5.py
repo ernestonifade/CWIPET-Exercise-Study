@@ -397,7 +397,7 @@ def render_posthoc_table(post_hoc):
 # MAIN RENDERER
 # =====================================================================
 def render_figure5():
-    long_df, post_hoc = load_results()
+    long_df, post_hoc, wilcox_df = load_results()
 
     selected_view = st.selectbox(
         'Select Section View:',
