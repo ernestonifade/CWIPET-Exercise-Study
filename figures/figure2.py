@@ -101,7 +101,7 @@ def render_emm_heatmap(long_df):
 
     emm_matrix = pd.DataFrame(emm_results).T
 
-    desired_order = ['22°C', 'Control', '8°C']
+    desired_order = ['22C', 'Control', '8C']
     existing_order = [g for g in desired_order if g in emm_matrix.columns]
     emm_matrix = emm_matrix[existing_order]
 
