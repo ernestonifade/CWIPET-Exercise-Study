@@ -24,6 +24,7 @@ def load_results():
     post_hoc = load_result_excel('ancova_posthoc_results.xlsx')
     return long_df, post_hoc
 
+load_fig2_results = load_results
 
 # =====================================================================
 # VIEW 1: Baseline-adjusted EMM heatmap
