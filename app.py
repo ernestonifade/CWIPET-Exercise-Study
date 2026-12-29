@@ -16,7 +16,7 @@ from figures.figure1 import load_results, render_figure1
 from figures.figure2 import load_fig2_results, render_figure2
 from figures.figure3 import load_fig3_results, render_figure3
 from figures.figure4 import load_fig4_results, render_figure4
-# from figures.fig5 import load_fig5_results, render_figure5
+from figures.figure5 import load_fig5_results, render_figure5
 from figures.figure6 import load_fig6_results, render_figure6
 
 
@@ -67,7 +67,7 @@ elif selected_figure.startswith("Figure 4"):
     render_figure4()  # render_figure4() when ready
 
 elif selected_figure.startswith("Figure 5"):
-    pass  # render_figure5() when ready
+    render_figure5() # render_figure5() when ready
 
 elif selected_figure.startswith("Figure 6"):
     render_figure6()  # render_figure6() when ready
