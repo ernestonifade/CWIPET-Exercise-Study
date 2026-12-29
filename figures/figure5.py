@@ -413,7 +413,7 @@ def render_figure5():
     if selected_view == '🔥 Post-exercise Absolute Temperature change Heatmap':
         render_temp_heatmap(wilcox_df)
 
-    elif selected_view == '🔥 Post-immersion Adjusted EMMs Heatmap)':
+    elif selected_view == '🔥 Post-immersion Adjusted EMMs Heatmap':
         render_emm_heatmap(long_df)
 
     elif selected_view == '📄 ANCOVA Model Summary Table':
