@@ -21,9 +21,10 @@ from utils.data_io import render_searchable_table, load_result_excel, load_data_
 @st.cache_data
 def load_results():
     long_df  = load_data_excel('ancova_data_temp.xlsx')
+    ancova = load_result_excel('ancova_temp_results.xlsx')
     post_hoc = load_result_excel('ancova_temp_posthoc_results.xlsx')
     wilcox_df  = load_data_excel('temp_data.xlsx')
-    return long_df, post_hoc, wilcox_df 
+    return long_df, ancova, post_hoc, wilcox_df 
 
 
 load_fig5_results = load_results
@@ -393,7 +394,7 @@ def render_posthoc_table(post_hoc):
 # MAIN RENDERER
 # =====================================================================
 def render_figure5():
-    long_df, post_hoc, wilcox_df = load_results()
+    long_df, ancova, post_hoc, wilcox_df = load_results()
 
     selected_view = st.selectbox(
         'Select Section View:',
