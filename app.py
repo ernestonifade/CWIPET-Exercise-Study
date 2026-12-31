@@ -96,12 +96,12 @@ if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
         )
 
 elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion":
-    long_df, post_hoc = load_fig2_results()
+    long_df, post_hoc, ancova = load_fig2_results()
     out_name = "Figure2_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
-        { 
-            "Post_exercise_ancova_Stats": post_hoc,
+        {   "Post_immersion_ancova_Stats": ancova,
+            "Post_immersion_contrast_Stats": post_hoc,
             "Raw_Data": long_df,
         },
     )
@@ -117,44 +117,23 @@ elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion
 
 elif selected_figure == "Figure 3: Post-immersion PCA Analysis":
 
-    def find_pathway_file(candidates):
-        for path in candidates:
-            if os.path.exists(path):
-                return path
-        return None
-
-    out_name = "Pathway enrichment correlating cytokines and metabolites.xlsx"
-    prot_path = find_pathway_file([
-        "data/enrichment_results_for_correlating_metabolites.csv",
-        "../data/enrichment_results_for_correlating_metabolites.csv",
-        "enrichment_results_for_correlating_metabolites.csv",
-    ])
-    cyt_path = find_pathway_file([
-        "data/enrichment_results_for_correlating_cytokines.csv",
-        "../data/enrichment_results_for_correlating_cytokines.csv",
-        "enrichment_results_for_correlating_cytokines.csv",
-    ])
-
-    sheets_data = {}
-    if prot_path and os.path.exists(prot_path):
-        df_prot = pd.read_csv(prot_path)
-        if not df_prot.empty:
-            sheets_data["Metabolite_Pathways"] = df_prot
-
-    if cyt_path and os.path.exists(cyt_path):
-        df_cyt = pd.read_csv(cyt_path)
-        if not df_cyt.empty:
-            sheets_data["Cytokine_Pathways"] = df_cyt
-
-    export_sheets_to_excel(out_name, sheets_data)
+    long_df, post_hoc, ancova = load_fig2_results()
+    out_name = "Figure2_Full_Stats_Report.xlsx"
+    export_sheets_to_excel(
+        out_name,
+        {   "Post_immersion_ancova_Stats": ancova,
+            "Post_immersion_contrast_Stats": post_hoc,
+            "Raw_Data": long_df,
+        },
+    )
 
     with open(out_name, "rb") as f:
         st.sidebar.download_button(
-            label="📥 Download Figure 3 Report (.xlsx)",
+            label="📥 Download Figure 2 Report (.xlsx)",
             data=f,
             file_name=out_name,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key=f"dl_fig3_{uuid.uuid4()}",
+            key=f"dl_fig2_{uuid.uuid4()}",
         )
 
 elif selected_figure == "Figure 4: Metabolite/Cytokine Correlations":
