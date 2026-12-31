@@ -205,10 +205,10 @@ elif selected_figure == "Figure 6: Influence of Bodymetrics and Bodytemperatures
     export_sheets_to_excel(
         out_name,
         {
-           "Cytokine_Metabolite response to CWI given bodymetrics": data.get(
+           "Response_to_Bodymetrics": data.get(
                 "Bodymetric_Met"
             ),
-            "Cytokine_Metabolite response to CWI given bodytemp": data.get("Bodytemp_Met"),
+            "Response_to_bodytemp": data.get("Bodytemp_Met"),
         },
     )
 
