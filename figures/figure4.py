@@ -37,6 +37,9 @@ def load_fig4_results():
     data = {
         'post_exercise':  safe_read('fig4_cytokine_metabolite_delta_windows_partial_corr1.xlsx'),
         'post_immersion': safe_read('fig4_cytokine_metabolite_delta_windows_partial_corr.xlsx'),
+        'baseline_cm': safe_read('exercise_corr_cm.xlsx'),
+        'baseline_cm_temp': safe_read('exercise_corr_temp_cm.xlsx'),
+        'baseline_cm_metrics': safe_read('exercise_corr_metrics_cm.xlsx'),
     }
     return data
 
@@ -162,6 +165,9 @@ def render_figure4():
         "2️⃣ Metabolite vs Cytokine (Post-immersion Heatmap)",
         "3️⃣ Post-exercise (Partial Correlation Table)",
         "4️⃣ Post-immersion (Partial Correlation Table)",
+        "5️⃣ Baseline (Cytokine vs Metabolite Correlation Table)",
+        "6️⃣ Baseline (Cytokine-Metabolite vs Body Temp Correlation Table)",
+        "7️⃣ Baseline (Cytokine-Metabolite vs Body Metrics Correlation Table)",
     ])
 
     with tab1:
@@ -185,3 +191,12 @@ def render_figure4():
 
     with tab4:
         render_searchable_table(data['post_immersion'], "Metabolites vs. Cytokines", key_suffix="post_immersion")
+
+    with tab5:
+        render_searchable_table(data['baseline_cm'], "Metabolites vs. Cytokines", key_suffix="baseline_cm")
+
+    with tab6:
+        render_searchable_table(data['baseline_cm_temp'], "Metabolites-Cytokines vs. Body temp", key_suffix="baseline_cm_temp")
+
+    with tab7:
+        render_searchable_table(data['baseline_cm_metrics'], "Metabolites-Cytokines vs. Body metrics", key_suffix="baseline_cm_metrics")
