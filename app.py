@@ -96,14 +96,13 @@ if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
         )
 
 elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion":
-    data = load_fig2_results()
+    long_df, post_hoc = load_fig2_results()
     out_name = "Figure2_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
-        {
-            "Cyto_Metabolite_RM_Corr": data.get("cyto_rm"),
-            "Cyto_Metabolite_Baseline": data.get("cyto_baseline"),
-            "Cyto_Metabolite_Delta_Windows": data.get("cyto_delta"),
+        { 
+            "Post_exercise_ancova_Stats": post_hoc,
+            "Raw_Data": long_df,
         },
     )
 
