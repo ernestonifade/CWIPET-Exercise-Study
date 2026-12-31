@@ -140,16 +140,17 @@ elif selected_figure == "Figure 4: Metabolite/Cytokine Correlations":
     out_name = "Figure4_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
-        {
-            "Cyto_Metabolite_RM_Corr": data.get("cyto_rm"),
-            "Cyto_Metabolite_Baseline": data.get("cyto_baseline"),
-            "Cyto_Metabolite_Delta_Windows": data.get("cyto_delta"),
+            { "Cyto_Metabolite_Corr_post_exercise": data.get('post_exercise'),                  
+              "Cyto_Metabolite_Corr_post_immersion": data.get('post_immersion'),
+              "Cyto_Metabolite_Corr_baseline": data.get('baseline_cm'),
+              "Cyto_Metabolite_Temp_Corr_baseline": data.get('baseline_cm_temp'),
+              "Cyto_Metabolite_Metric_Corr_baseline": data.get('baseline_cm_metrics'),
         },
     )
 
     with open(out_name, "rb") as f:
         st.sidebar.download_button(
-            label="📥 Download Figure 2 Report (.xlsx)",
+            label="📥 Download Figure 4 Report (.xlsx)",
             data=f,
             file_name=out_name,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
