@@ -117,19 +117,18 @@ elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion
 
 elif selected_figure == "Figure 3: Post-immersion PCA Analysis":
 
-    long_df, post_hoc, ancova = load_fig2_results()
-    out_name = "Figure2_Full_Stats_Report.xlsx"
+    pca_scores_df, perm_df = load_fig2_results()
+    out_name = "Figure3_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
-        {   "Post_immersion_ancova_Stats": ancova,
-            "Post_immersion_contrast_Stats": post_hoc,
-            "Raw_Data": long_df,
+        {   "Post_immersion_PCA_Stats": pca_scores_df,
+            "Post_immersion_PERMANOVA_Stats": perm_df,
         },
     )
 
     with open(out_name, "rb") as f:
         st.sidebar.download_button(
-            label="📥 Download Figure 2 Report (.xlsx)",
+            label="📥 Download Figure 3 Report (.xlsx)",
             data=f,
             file_name=out_name,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
