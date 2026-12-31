@@ -181,14 +181,14 @@ elif selected_figure == "Figure 5: Changes in Bodytemperatures":
 
 elif selected_figure == "Figure 6: Influence of Bodymetrics and Bodytemperatures":
     data = load_fig6_results()
-    out_name = "Figure6_Cytokine response to CWI given bodymetrics and body temp_Report.xlsx"
+    out_name = "Figure6_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
         {
-            "Cytokine response to CWI given bodymetrics": data.get(
-                "Bodymetric_Cyt"
+           "Cytokine_Metabolite response to CWI given bodymetrics": data.get(
+                "Bodymetric_Met"
             ),
-            "Cytokine response to CWI given bodytemp": data.get("Bodytemp_Cyt"),
+            "Cytokine_Metabolite response to CWI given bodytemp": data.get("Bodytemp_Met"),
         },
     )
 
@@ -227,7 +227,7 @@ if os.path.exists(data_folder):
     st.sidebar.download_button(
         label="📥 Download All Raw Datasets & GMTs (.zip)",
         data=zip_buffer,
-        file_name="CWIPET_Rest_Study_Complete_Data.zip",
+        file_name="CWIPET_Exercise_Study_Complete_Data.zip",
         mime="application/zip",
         key=f"dl_all_repo_data_{uuid.uuid4()}",
     )
