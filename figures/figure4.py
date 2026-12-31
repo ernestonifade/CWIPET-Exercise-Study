@@ -160,7 +160,7 @@ def render_figure4():
 
     data = load_fig4_results()
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
         "1️⃣ Metabolite vs Cytokine (Post-exercise Heatmap)",
         "2️⃣ Metabolite vs Cytokine (Post-immersion Heatmap)",
         "3️⃣ Post-exercise (Partial Correlation Table)",
