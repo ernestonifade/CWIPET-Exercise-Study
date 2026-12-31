@@ -117,7 +117,7 @@ elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion
 
 elif selected_figure == "Figure 3: Post-immersion PCA Analysis":
 
-    pca_scores_df, perm_df = load_fig2_results()
+    pca_scores_df, perm_df = load_fig3_results()
     out_name = "Figure3_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
@@ -136,24 +136,24 @@ elif selected_figure == "Figure 3: Post-immersion PCA Analysis":
         )
 
 elif selected_figure == "Figure 4: Metabolite/Cytokine Correlations":
-    ancova_df, posthoc_df, long_df, fig4_long_df = load_fig4_results()
+    data = load_fig4_results()
     out_name = "Figure4_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
         {
-            "RM_ANCOVA_Stats": ancova_df,
-            "PostHoc_Contrasts": posthoc_df,
-            "Raw_Data": long_df,
+            "Cyto_Metabolite_RM_Corr": data.get("cyto_rm"),
+            "Cyto_Metabolite_Baseline": data.get("cyto_baseline"),
+            "Cyto_Metabolite_Delta_Windows": data.get("cyto_delta"),
         },
     )
 
     with open(out_name, "rb") as f:
         st.sidebar.download_button(
-            label="📥 Download Figure 4 Report (.xlsx)",
+            label="📥 Download Figure 2 Report (.xlsx)",
             data=f,
             file_name=out_name,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            key=f"dl_fig4_{uuid.uuid4()}",
+            key=f"dl_fig2_{uuid.uuid4()}",
         )
 
 elif selected_figure == "Figure 5: Changes in Bodytemperatures":
