@@ -72,6 +72,26 @@ elif selected_figure.startswith("Figure 5"):
 elif selected_figure.startswith("Figure 6"):
     render_figure6()  # render_figure6() when ready
 
+# Helper function to write DataFrames safely using openpyxl
+def export_sheets_to_excel(filename, sheets_dict):
+    wb = openpyxl.Workbook()
+    default_sheet = wb.active
+    wb.remove(default_sheet)
+
+    for sheet_name, df in sheets_dict.items():
+        if df is not None and not df.empty:
+            ws = wb.create_sheet(title=sheet_name)
+            ws.append(list(df.columns))
+            for row in df.itertuples(index=False, name=None):
+                ws.append(list(row))
+
+    if len(wb.worksheets) == 0:
+        ws = wb.create_sheet(title="Info")
+        ws.append(["Note"])
+        ws.append(["No data available"])
+
+    wb.save(filename)
+
 # --- 4. ONE-CLICK INSTANT EXPORT HANDLER ---
 st.sidebar.header("📥 Export Statistical Reports")
 
