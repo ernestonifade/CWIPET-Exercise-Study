@@ -101,7 +101,7 @@ if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
     export_sheets_to_excel(
         out_name,
         {
-            "Post_exercise_wilcox_Stats": ancova_df,
+            "Post_exercise_wilcox_Stats": wilcox_df,
             "Raw_Data": long_df,
         },
     )
