@@ -159,16 +159,14 @@ elif selected_figure == "Figure 4: Metabolite/Cytokine Correlations":
 
 elif selected_figure == "Figure 5: Changes in Bodytemperatures":
     data = load_fig5_results()
-    out_name = "Figure5_Metabolite response to CWI given bodymetrics_Report.xlsx"
+    out_name = "Figure5_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
-        {
-            "Metabolite response to CWI given bodymetrics": data.get(
-                "Bodymetric_Met"
-            ),
-            "Metabolite response to CWI given bodytemp": data.get(
-                "Bodytemp_Met"
-            ),
+        { 
+            "Post_exercise_wilcox_Stats": data.get("wilcox_df"),   
+            "Post_immersion_ancova_Stats": data.get("ancova"),
+            "Post_immersion_contrast_Stats": data.get("post_hoc"),
+            "Raw_Data": data.get("long_df"),
         },
     )
 
