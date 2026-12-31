@@ -96,7 +96,7 @@ def export_sheets_to_excel(filename, sheets_dict):
 st.sidebar.header("📥 Export Statistical Reports")
 
 if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
-    long_df, wilcox_df = load_fig1_results()
+    long_df, wilcox_df = load_results()
     out_name = "Figure1_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
