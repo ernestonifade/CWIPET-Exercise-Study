@@ -76,13 +76,12 @@ elif selected_figure.startswith("Figure 6"):
 st.sidebar.header("📥 Export Statistical Reports")
 
 if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
-    ancova_df, posthoc_df, long_df, fig1_long_df = load_fig1_results()
-    out_name = "Figure1_EV_Full_Stats_Report.xlsx"
+    long_df, wilcox_df = load_fig1_results()
+    out_name = "Figure1_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
         {
-            "RM_ANCOVA_Stats": ancova_df,
-            "PostHoc_Contrasts": posthoc_df,
+            "Post_exercise_wilcox_Stats": ancova_df,
             "Raw_Data": long_df,
         },
     )
@@ -98,7 +97,7 @@ if selected_figure == "Figure 1: Metabolite/Cytokine Alteration Post-exercise":
 
 elif selected_figure == "Figure 2: Metabolite/Cytokine Alteration Post-immersion":
     data = load_fig2_results()
-    out_name = "Figure2_Metabolite_Cytokine_Corr_Report.xlsx"
+    out_name = "Figure2_Full_Stats_Report.xlsx"
     export_sheets_to_excel(
         out_name,
         {
